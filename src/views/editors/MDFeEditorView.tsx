@@ -3,8 +3,7 @@ import type { MDFeDraft, ValidationIssue } from '../../engine/types.ts';
 import { MUNICIPIOS, TIPOS_CARGA_MDFE, TIPOS_CARROCERIA, TIPOS_RODADO } from '../../engine/tables.ts';
 import { countDirectMDFeDFes, requiresCIOTProfile } from '../../engine/validators/mdfe.ts';
 import { formatBRL } from '../../engine/money.ts';
-import { StatusBadge } from '../../components/Badges.tsx';
-import { AuxiliaryPreviewModal, EditorActionBar, PayloadModal, ReviewIssuesPanel } from '../../components/EditorShared.tsx';
+import { AuxiliaryPreviewModal, EditorActionBar, EditorHeader, EditorStepTabs, PayloadModal, ReviewIssuesPanel } from '../../components/EditorShared.tsx';
 import { ArrowRightLeft, Plus, Trash2 } from 'lucide-react';
 
 const STEPS = ['01 Identificação', '02 Percurso', '03 Veículos', '04 Documentos', '05 Contratos', '06 Mercadoria', 'Revisão'];
@@ -99,38 +98,20 @@ export function MDFeEditorView({
 
   return (
     <div className="space-y-4">
-      <div className="gm-card p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--brand-teal-deep)' }}>
-              MDF-e 3.00b · Modelo 58 · Modal Rodoviário 1
-            </div>
-            <h1 className="text-xl font-bold mt-0.5">
-              {doc.numero === '0' ? 'Novo MDF-e (Rascunho)' : `MDF-e nº ${doc.numero}`} · Série {doc.serie}
-            </h1>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              DF-e diretos: <strong className="tabular-nums">{totalDFes}</strong> · Perfil exige CIOT (F113): <strong>{needsCiot ? 'Sim' : 'Não (carga própria sem tpTransp)'}</strong>
-            </p>
-          </div>
-          <StatusBadge status={doc.status} />
-        </div>
+      <div className="gm-card p-5 sm:p-6 space-y-5 overflow-hidden">
+        <EditorHeader
+          doc={doc}
+          eyebrow="MDF-e 3.00b · Modal Rodoviário 1"
+          title={`${doc.numero === '0' ? 'Novo MDF-e (Rascunho)' : `MDF-e nº ${doc.numero}`} · Série ${doc.serie}`}
+          subtitle={
+            <>
+              DF-e diretos: <strong className="tabular-nums">{totalDFes}</strong> · Perfil exige CIOT (F113):{' '}
+              <strong>{needsCiot ? 'Sim' : 'Não (carga própria sem tpTransp)'}</strong>
+            </>
+          }
+        />
 
-        <div className="flex flex-wrap gap-1.5 border-b pb-3" style={{ borderColor: 'var(--border-subtle)' }}>
-          {STEPS.map((label, idx) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setStep(idx)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-              style={{
-                background: step === idx ? 'var(--brand-navy)' : 'var(--surface-subtle)',
-                color: step === idx ? '#FFFFFF' : 'var(--text-secondary)',
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <EditorStepTabs steps={STEPS} activeIndex={step} onSelect={setStep} validation={doc.lastValidation} />
 
         {step === 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

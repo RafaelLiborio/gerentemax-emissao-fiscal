@@ -4,8 +4,8 @@ import { CFOP_CTE, MUNICIPIOS } from '../../engine/tables.ts';
 import { formatBRL } from '../../engine/money.ts';
 import { parseNFeXml } from '../../engine/validators/format.ts';
 import { getSampleNFeXmls } from '../../engine/seed.ts';
-import { OriginChip, StatusBadge } from '../../components/Badges.tsx';
-import { AuxiliaryPreviewModal, EditorActionBar, PayloadModal, ReviewIssuesPanel } from '../../components/EditorShared.tsx';
+import { OriginChip } from '../../components/Badges.tsx';
+import { AuxiliaryPreviewModal, EditorActionBar, EditorHeader, EditorStepTabs, PayloadModal, ReviewIssuesPanel } from '../../components/EditorShared.tsx';
 import { AlertTriangle, Trash2, Upload } from 'lucide-react';
 
 const STEPS = ['01 Operação', '02 Percurso', '03 Pessoas', '04 Documentos', '05 Carga', '06 Valores', 'Revisão'];
@@ -130,39 +130,15 @@ export function CTeEditorView({
 
   return (
     <div className="space-y-4">
-      <div className="gm-card p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--brand-teal-deep)' }}>
-              CT-e 4.00 · Modelo 57 · Modal Rodoviário 01
-            </div>
-            <h1 className="text-xl font-bold mt-0.5">
-              {doc.numero === '0' ? 'Novo CT-e (Rascunho)' : `CT-e nº ${doc.numero}`} · Série {doc.serie}
-            </h1>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              Versão do rascunho v{doc.version} · Campos da NT 2027.001 permanecem desativados por padrão.
-            </p>
-          </div>
-          <StatusBadge status={doc.status} />
-        </div>
+      <div className="gm-card p-5 sm:p-6 space-y-5 overflow-hidden">
+        <EditorHeader
+          doc={doc}
+          eyebrow="CT-e 4.00 · Modal Rodoviário 01"
+          title={`${doc.numero === '0' ? 'Novo CT-e (Rascunho)' : `CT-e nº ${doc.numero}`} · Série ${doc.serie}`}
+          subtitle={`Versão do rascunho v${doc.version} · Campos da NT 2027.001 permanecem desativados por padrão.`}
+        />
 
-        {/* Step Navigation */}
-        <div className="flex flex-wrap gap-1.5 border-b pb-3" style={{ borderColor: 'var(--border-subtle)' }}>
-          {STEPS.map((label, idx) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setStep(idx)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer transition-colors"
-              style={{
-                background: step === idx ? 'var(--brand-navy)' : 'var(--surface-subtle)',
-                color: step === idx ? '#FFFFFF' : 'var(--text-secondary)',
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <EditorStepTabs steps={STEPS} activeIndex={step} onSelect={setStep} validation={doc.lastValidation} />
 
         {/* Step Content */}
         {step === 0 && (

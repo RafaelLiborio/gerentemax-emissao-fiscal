@@ -3,8 +3,8 @@ import type { NFeDraft, NFeItem, ValidationIssue } from '../../engine/types.ts';
 import { CFOP_NFE, MEIOS_PAGAMENTO_NFE } from '../../engine/tables.ts';
 import { calcItemSubtotal, formatBRL, fromCents, ratearCentavos, toCents } from '../../engine/money.ts';
 import { reconcileNFe } from '../../engine/validators/nfe.ts';
-import { OriginChip, StatusBadge } from '../../components/Badges.tsx';
-import { AuxiliaryPreviewModal, EditorActionBar, PayloadModal, ReviewIssuesPanel } from '../../components/EditorShared.tsx';
+import { OriginChip } from '../../components/Badges.tsx';
+import { AuxiliaryPreviewModal, EditorActionBar, EditorHeader, EditorStepTabs, PayloadModal, ReviewIssuesPanel } from '../../components/EditorShared.tsx';
 import { Calculator, Plus, Trash2 } from 'lucide-react';
 
 const STEPS = ['01 Operação', '02 Pessoas', '03 Produtos', '04 Tributos', '05 Transporte', '06 Financeiro', 'Revisão'];
@@ -127,39 +127,20 @@ export function NFeEditorView({
 
   return (
     <div className="space-y-4">
-      <div className="gm-card p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--brand-teal-deep)' }}>
-              NF-e 4.00 · Modelo 55 · PL 010i / NT 2025.002 v1.62
-            </div>
-            <h1 className="text-xl font-bold mt-0.5">
-              {doc.numero === '0' ? 'Nova NF-e (Rascunho)' : `NF-e nº ${doc.numero}`} · Série {doc.serie}
-            </h1>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+      <div className="gm-card p-5 sm:p-6 space-y-5 overflow-hidden">
+        <EditorHeader
+          doc={doc}
+          eyebrow="NF-e 4.00 · PL 010i / NT 2025.002 v1.62"
+          title={`${doc.numero === '0' ? 'Nova NF-e (Rascunho)' : `NF-e nº ${doc.numero}`} · Série ${doc.serie}`}
+          subtitle={
+            <>
               Itens: <strong className="tabular-nums">{doc.itens.length} / 990</strong>
               {doc.crmOportunidadeId && <> · Vínculo CRM: <code>{doc.crmOportunidadeId}</code></>}
-            </p>
-          </div>
-          <StatusBadge status={doc.status} />
-        </div>
+            </>
+          }
+        />
 
-        <div className="flex flex-wrap gap-1.5 border-b pb-3" style={{ borderColor: 'var(--border-subtle)' }}>
-          {STEPS.map((label, idx) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setStep(idx)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-              style={{
-                background: step === idx ? 'var(--brand-navy)' : 'var(--surface-subtle)',
-                color: step === idx ? '#FFFFFF' : 'var(--text-secondary)',
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <EditorStepTabs steps={STEPS} activeIndex={step} onSelect={setStep} validation={doc.lastValidation} />
 
         {step === 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

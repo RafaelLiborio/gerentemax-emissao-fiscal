@@ -24,6 +24,7 @@ import {
 } from './engine/serverRuntime.ts';
 import { calcItemSubtotal } from './engine/money.ts';
 import { RULE_PACK_VERSION } from './engine/tables.ts';
+import { AlertTriangle, CheckCircle2, X, XCircle } from 'lucide-react';
 import { TopBar } from './components/TopBar.tsx';
 import { Sidebar, type NavView } from './components/Sidebar.tsx';
 import { DashboardView } from './views/DashboardView.tsx';
@@ -393,6 +394,7 @@ export default function App() {
       <div className="flex flex-1 min-w-0">
         <Sidebar
           activeView={activeView}
+          activeFilial={activeFilial}
           onSelect={(v) => setActiveView(v)}
           mobileOpen={mobileMenuOpen}
           onCloseMobile={() => setMobileMenuOpen(false)}
@@ -400,22 +402,8 @@ export default function App() {
           viagemHasF113={viagemHasF113}
         />
 
-        <main className="flex-1 min-w-0 p-3.5 sm:p-6 max-w-[1360px] w-full mx-auto">
-          {toast && (
-            <div
-              role="status"
-              className="mb-4 px-4 py-2.5 rounded-lg border text-xs font-semibold no-print"
-              style={
-                toast.kind === 'ok'
-                  ? { background: 'var(--status-ok-bg)', borderColor: 'var(--status-ok-border)', color: 'var(--status-ok-text)' }
-                  : toast.kind === 'warn'
-                    ? { background: 'var(--status-warn-bg)', borderColor: 'var(--status-warn-border)', color: 'var(--status-warn-text)' }
-                    : { background: 'var(--status-error-bg)', borderColor: 'var(--status-error-border)', color: 'var(--status-error-text)' }
-              }
-            >
-              {toast.msg}
-            </div>
-          )}
+        <main className="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-[1380px] w-full mx-auto">
+          <div key={activeView} className="gm-animate-in">
 
           {activeView === 'dashboard' && (
             <DashboardView
@@ -520,8 +508,41 @@ export default function App() {
           {activeView === 'aceite' && (
             <AcceptanceView onLoadSampleDoc={handleLoadSampleFromAcceptance} />
           )}
+          </div>
         </main>
       </div>
+
+      {/* Floating glass toast notification */}
+      {toast && (
+        <div
+          role="status"
+          className="fixed bottom-5 right-5 z-50 max-w-sm w-[calc(100vw-2.5rem)] gm-glass gm-animate-in rounded-2xl border px-4 py-3 flex items-start gap-3 no-print"
+          style={{
+            boxShadow: 'var(--shadow-lg)',
+            borderColor:
+              toast.kind === 'ok'
+                ? 'var(--status-ok-border)'
+                : toast.kind === 'warn'
+                  ? 'var(--status-warn-border)'
+                  : 'var(--status-error-border)',
+          }}
+        >
+          {toast.kind === 'ok' && <CheckCircle2 className="w-5 h-5 text-emerald-500 shrink-0 mt-0.5" />}
+          {toast.kind === 'warn' && <AlertTriangle className="w-5 h-5 text-amber-500 shrink-0 mt-0.5" />}
+          {toast.kind === 'err' && <XCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />}
+          <div className="text-xs font-semibold leading-relaxed flex-1 min-w-0 wrap-anywhere" style={{ color: 'var(--text-primary)' }}>
+            {toast.msg}
+          </div>
+          <button
+            type="button"
+            onClick={() => setToast(null)}
+            aria-label="Fechar aviso"
+            className="p-0.5 rounded-md opacity-60 hover:opacity-100 cursor-pointer shrink-0"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        </div>
+      )}
     </div>
   );
 }

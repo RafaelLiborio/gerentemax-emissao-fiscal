@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Ambiente, Filial, ModeloCodigo, NetworkSimMode, PerfilAcesso } from '../engine/types.ts';
-import { Menu, Moon, Shield, Sun, Wifi, WifiOff, AlertOctagon } from 'lucide-react';
+import { AlertOctagon, Building2, Menu, Moon, Shield, Sun, Wifi, WifiOff } from 'lucide-react';
 
 export function TopBar({
   filiais,
@@ -34,79 +34,152 @@ export function TopBar({
   const serieCfg = activeFilial.series.find(
     (s) => s.modelo === activeModelo && s.ambiente === activeAmbiente
   );
+  const isProd = activeAmbiente === 'producao';
 
   return (
     <header
-      className="sticky top-0 z-30 border-b px-3 sm:px-5 py-2.5 no-print"
-      style={{ background: 'var(--brand-navy-deep)', color: '#F8FAFC', borderColor: 'rgba(255,255,255,0.12)' }}
+      className="sticky top-0 z-30 gm-glass border-b px-3 sm:px-5 py-2.5 no-print"
+      style={{ borderColor: 'var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}
     >
-      <div className="flex flex-wrap items-center justify-between gap-2.5">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 max-w-[1640px] mx-auto">
+        {/* Brand lockup */}
         <div className="flex items-center gap-2.5 min-w-0">
           <button
             type="button"
             onClick={onOpenMobileMenu}
             aria-label="Abrir navegação"
-            className="lg:hidden p-1.5 rounded-lg bg-white/10 hover:bg-white/20 cursor-pointer shrink-0"
+            className="lg:hidden p-2 rounded-xl border cursor-pointer shrink-0 transition-colors hover:bg-[var(--surface-subtle)]"
+            style={{ borderColor: 'var(--border-subtle)', color: 'var(--text-primary)' }}
           >
-            <Menu className="w-5 h-5" />
+            <Menu className="w-4 h-4" />
           </button>
+
+          <div
+            className="w-9 h-9 rounded-xl flex items-center justify-center shrink-0 shadow-sm"
+            style={{
+              background: 'linear-gradient(135deg, #0B2540 0%, #0D9488 100%)',
+            }}
+            aria-hidden="true"
+          >
+            <svg viewBox="0 0 24 24" className="w-5 h-5" fill="none">
+              <path
+                d="M4 12.5L9.5 7L14 11.5L20 5.5"
+                stroke="#5EEAD4"
+                strokeWidth="2.2"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M4 18.5H20"
+                stroke="#FFFFFF"
+                strokeWidth="2"
+                strokeLinecap="round"
+                strokeOpacity="0.85"
+              />
+              <circle cx="9.5" cy="7" r="1.6" fill="#FFFFFF" />
+              <circle cx="14" cy="11.5" r="1.6" fill="#FFFFFF" />
+            </svg>
+          </div>
+
           <div className="min-w-0">
-            <div className="text-[10px] font-bold uppercase tracking-[0.14em] text-[#5CE1CE] truncate">
-              GerenteMax / Produto Fiscal
+            <div className="flex items-center gap-2">
+              <span className="text-sm font-extrabold tracking-tight truncate" style={{ color: 'var(--text-primary)' }}>
+                GerenteMax
+              </span>
+              <span
+                className="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md hidden sm:inline-block"
+                style={{ background: 'var(--brand-mint)', color: 'var(--brand-teal-deep)' }}
+              >
+                Fiscal
+              </span>
             </div>
-            <div className="text-sm font-bold truncate leading-tight">
-              Emissão Fiscal e Gestão de Fretes
+            <div className="text-[11px] truncate leading-tight" style={{ color: 'var(--text-muted)' }}>
+              Emissão Fiscal &amp; Gestão de Fretes
             </div>
           </div>
+
           <span
-            className={`hidden sm:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-bold shrink-0 ${
-              activeAmbiente === 'producao'
-                ? 'bg-red-600 text-white'
-                : 'bg-[#0E9F8B] text-white'
-            }`}
+            className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold shrink-0 border ml-1"
+            style={
+              isProd
+                ? {
+                    background: 'var(--status-error-bg)',
+                    borderColor: 'var(--status-error-border)',
+                    color: 'var(--status-error-text)',
+                  }
+                : {
+                    background: 'var(--brand-mint)',
+                    borderColor: 'var(--brand-mint-border)',
+                    color: 'var(--brand-teal-deep)',
+                  }
+            }
           >
-            {activeAmbiente === 'producao' ? 'PRODUÇÃO (Simulada)' : 'SIMULAÇÃO · Homologação'}
+            <span
+              className={`w-1.5 h-1.5 rounded-full gm-pulse-dot ${isProd ? 'bg-red-500' : 'bg-teal-500'}`}
+            />
+            {isProd ? 'PRODUÇÃO · Isolado' : 'SIMULAÇÃO · Homolog.'}
           </span>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 text-xs">
+        {/* Context controls */}
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs">
           <label className="sr-only" htmlFor="ctx-filial">Filial ativa</label>
-          <select
-            id="ctx-filial"
-            value={activeFilial.id}
-            onChange={(e) => onChangeFilial(e.target.value)}
-            className="bg-white/10 text-white border border-white/20 rounded-md px-2 py-1 text-xs font-medium max-w-[200px] sm:max-w-[240px]"
+          <div
+            className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border"
+            style={{ background: 'var(--surface-card)', borderColor: 'var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}
           >
-            {filiais.map((f) => (
-              <option key={f.id} value={f.id} className="text-slate-900">
-                {f.codigo} · {f.xMun}/{f.uf}
-              </option>
-            ))}
-          </select>
+            <Building2 className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--brand-teal)' }} />
+            <select
+              id="ctx-filial"
+              value={activeFilial.id}
+              onChange={(e) => onChangeFilial(e.target.value)}
+              className="bg-transparent text-xs font-semibold outline-none max-w-[180px] sm:max-w-[235px] truncate cursor-pointer"
+              style={{ color: 'var(--text-primary)' }}
+            >
+              {filiais.map((f) => (
+                <option key={f.id} value={f.id} className="text-slate-900">
+                  {f.codigo} · {f.xMun}/{f.uf}
+                </option>
+              ))}
+            </select>
+          </div>
 
           <label className="sr-only" htmlFor="ctx-ambiente">Ambiente</label>
           <select
             id="ctx-ambiente"
             value={activeAmbiente}
             onChange={(e) => onChangeAmbiente(e.target.value as Ambiente)}
-            className="bg-white/10 text-white border border-white/20 rounded-md px-2 py-1 text-xs font-medium"
+            className="px-2.5 py-1.5 rounded-xl border text-xs font-semibold outline-none cursor-pointer"
+            style={{
+              background: 'var(--surface-card)',
+              borderColor: 'var(--border-subtle)',
+              color: 'var(--text-primary)',
+              boxShadow: 'var(--shadow-xs)',
+            }}
           >
-            <option value="homologacao" className="text-slate-900">Simulação (Homolog.)</option>
-            <option value="producao" className="text-slate-900">Produção (Isolado)</option>
+            <option value="homologacao" className="text-slate-900">Simulação</option>
+            <option value="producao" className="text-slate-900">Produção</option>
           </select>
 
-          <span className="hidden xl:inline-flex items-center gap-1 px-2 py-1 rounded-md bg-white/10 border border-white/15 font-mono text-[11px]">
-            Série {serieCfg?.serie ?? '—'} · Últ. {serieCfg?.ultimoNumero ?? 0}
+          <span
+            className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border font-mono text-[11px] font-medium tabular-nums"
+            style={{ background: 'var(--surface-subtle)', borderColor: 'var(--border-subtle)', color: 'var(--text-secondary)' }}
+          >
+            Série {serieCfg?.serie ?? '—'} · #{serieCfg?.ultimoNumero ?? 0}
           </span>
 
           <label className="sr-only" htmlFor="ctx-perfil">Perfil de acesso</label>
-          <div className="hidden md:flex items-center gap-1 bg-white/10 border border-white/20 rounded-md px-1.5 py-0.5">
-            <Shield className="w-3.5 h-3.5 text-[#5CE1CE]" />
+          <div
+            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border"
+            style={{ background: 'var(--surface-card)', borderColor: 'var(--border-subtle)', boxShadow: 'var(--shadow-xs)' }}
+          >
+            <Shield className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--brand-teal)' }} />
             <select
               id="ctx-perfil"
               value={perfil}
               onChange={(e) => onChangePerfil(e.target.value as PerfilAcesso)}
-              className="bg-transparent text-white text-xs font-medium outline-none"
+              className="bg-transparent text-xs font-semibold outline-none cursor-pointer"
+              style={{ color: 'var(--text-primary)' }}
             >
               <option value="fiscal" className="text-slate-900">Fiscal</option>
               <option value="operador" className="text-slate-900">Operador</option>
@@ -116,15 +189,33 @@ export function TopBar({
           </div>
 
           <label className="sr-only" htmlFor="ctx-net">Simulador de rede</label>
-          <div className="hidden md:flex items-center gap-1 bg-white/10 border border-white/20 rounded-md px-1.5 py-0.5">
-            {networkMode === 'normal' && <Wifi className="w-3.5 h-3.5 text-[#5CE1CE]" />}
-            {networkMode === 'timeout' && <WifiOff className="w-3.5 h-3.5 text-amber-300" />}
-            {networkMode === 'sefaz_rejection' && <AlertOctagon className="w-3.5 h-3.5 text-red-300" />}
+          <div
+            className="hidden md:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl border"
+            style={{
+              background:
+                networkMode === 'normal'
+                  ? 'var(--surface-card)'
+                  : networkMode === 'timeout'
+                    ? 'var(--status-warn-bg)'
+                    : 'var(--status-error-bg)',
+              borderColor:
+                networkMode === 'normal'
+                  ? 'var(--border-subtle)'
+                  : networkMode === 'timeout'
+                    ? 'var(--status-warn-border)'
+                    : 'var(--status-error-border)',
+              boxShadow: 'var(--shadow-xs)',
+            }}
+          >
+            {networkMode === 'normal' && <Wifi className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--brand-teal)' }} />}
+            {networkMode === 'timeout' && <WifiOff className="w-3.5 h-3.5 shrink-0 text-amber-600 dark:text-amber-300" />}
+            {networkMode === 'sefaz_rejection' && <AlertOctagon className="w-3.5 h-3.5 shrink-0 text-red-600 dark:text-red-300" />}
             <select
               id="ctx-net"
               value={networkMode}
               onChange={(e) => onChangeNetworkMode(e.target.value as NetworkSimMode)}
-              className="bg-transparent text-white text-xs font-medium outline-none"
+              className="bg-transparent text-xs font-semibold outline-none cursor-pointer"
+              style={{ color: 'var(--text-primary)' }}
               title="Simulação do autorizador no envio"
             >
               <option value="normal" className="text-slate-900">Rede: Normal</option>
@@ -137,10 +228,11 @@ export function TopBar({
             type="button"
             onClick={onToggleTheme}
             aria-label={theme === 'dark' ? 'Ativar tema claro' : 'Ativar tema escuro'}
-            title={theme === 'dark' ? 'Tema claro' : 'Tema escuro'}
-            className="p-1.5 rounded-md bg-white/10 hover:bg-white/20 border border-white/20 cursor-pointer"
+            title={theme === 'dark' ? 'Alternar para tema claro' : 'Alternar para tema escuro'}
+            className="p-2 rounded-xl border cursor-pointer transition-colors hover:bg-[var(--surface-subtle)]"
+            style={{ background: 'var(--surface-card)', borderColor: 'var(--border-subtle)', color: 'var(--text-primary)', boxShadow: 'var(--shadow-xs)' }}
           >
-            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-300" /> : <Moon className="w-4 h-4" />}
+            {theme === 'dark' ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4" />}
           </button>
         </div>
       </div>

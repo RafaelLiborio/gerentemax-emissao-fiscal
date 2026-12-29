@@ -2,8 +2,7 @@ import React, { useState } from 'react';
 import type { CIOTContract, ValidationIssue } from '../../engine/types.ts';
 import { calcPisoMinimoReferencia } from '../../engine/tables.ts';
 import { formatBRL } from '../../engine/money.ts';
-import { StatusBadge } from '../../components/Badges.tsx';
-import { AuxiliaryPreviewModal, EditorActionBar, PayloadModal, ReviewIssuesPanel } from '../../components/EditorShared.tsx';
+import { AuxiliaryPreviewModal, EditorActionBar, EditorHeader, EditorStepTabs, PayloadModal, ReviewIssuesPanel } from '../../components/EditorShared.tsx';
 import { CheckCircle2, Link2, Plus, Trash2 } from 'lucide-react';
 
 const STEPS = ['Enquadramento', 'Contrato', 'Frota e viagem', 'Carga e preço', 'Pagamento', 'Revisão'];
@@ -56,31 +55,23 @@ export function CIOTEditorView({
 
   return (
     <div className="space-y-4">
-      <div className="gm-card p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--brand-teal-deep)' }}>
-              CIOT · ANTT · Portaria SUROC 6 / DCS PEF v1.1
-            </div>
-            <h1 className="text-xl font-bold mt-0.5">
-              {doc.ciotCodigo12 ? `CIOT ${doc.ciotCodigo12}-${doc.ciotVerificador}` : 'Contrato de Transporte (Sem CIOT)'}
-            </h1>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
-              Prazo de encerramento: {doc.tipoViagem === '3' ? '30 dias após término (TAC-Agregado)' : 'até 5 dias após término'}
-            </p>
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <StatusBadge status={doc.status} />
-            {doc.ciotCodigo12 && onLinkToMDFe && (
+      <div className="gm-card p-5 sm:p-6 space-y-5 overflow-hidden">
+        <EditorHeader
+          doc={doc}
+          eyebrow="ANTT · Portaria SUROC 6 / DCS PEF v1.1"
+          title={doc.ciotCodigo12 ? `CIOT ${doc.ciotCodigo12}-${doc.ciotVerificador}` : 'Contrato de Transporte (Sem CIOT)'}
+          subtitle={`Prazo de encerramento: ${doc.tipoViagem === '3' ? '30 dias após término (TAC-Agregado)' : 'até 5 dias após término'}`}
+          rightExtra={
+            doc.ciotCodigo12 && onLinkToMDFe ? (
               <button type="button" onClick={() => onLinkToMDFe(doc)} className="gm-btn-primary !py-1.5 !text-xs">
                 <Link2 className="w-3.5 h-3.5" /> Vincular ao MDF-e compatível
               </button>
-            )}
-          </div>
-        </div>
+            ) : undefined
+          }
+        />
 
         {doc.ciotCodigo12 && (
-          <div className="p-3.5 rounded-lg border flex flex-wrap items-center justify-between gap-2 text-xs" style={{ background: 'var(--status-ok-bg)', borderColor: 'var(--status-ok-border)', color: 'var(--status-ok-text)' }}>
+          <div className="p-4 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-xs" style={{ background: 'var(--status-ok-bg)', borderColor: 'var(--status-ok-border)', color: 'var(--status-ok-text)' }}>
             <div className="flex items-center gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0" />
               <span>
@@ -93,22 +84,7 @@ export function CIOTEditorView({
           </div>
         )}
 
-        <div className="flex flex-wrap gap-1.5 border-b pb-3" style={{ borderColor: 'var(--border-subtle)' }}>
-          {STEPS.map((label, idx) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setStep(idx)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-              style={{
-                background: step === idx ? 'var(--brand-navy)' : 'var(--surface-subtle)',
-                color: step === idx ? '#FFFFFF' : 'var(--text-secondary)',
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <EditorStepTabs steps={STEPS} activeIndex={step} onSelect={setStep} validation={doc.lastValidation} />
 
         {step === 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">

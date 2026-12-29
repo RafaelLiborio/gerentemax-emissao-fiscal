@@ -3,8 +3,7 @@ import type { NFSeDPSDraft, ValidationIssue } from '../../engine/types.ts';
 import { MUNICIPIOS, findMunicipio } from '../../engine/tables.ts';
 import { calcNFSeTotals } from '../../engine/validators/nfse.ts';
 import { formatBRL } from '../../engine/money.ts';
-import { StatusBadge } from '../../components/Badges.tsx';
-import { AuxiliaryPreviewModal, EditorActionBar, PayloadModal, ReviewIssuesPanel } from '../../components/EditorShared.tsx';
+import { AuxiliaryPreviewModal, EditorActionBar, EditorHeader, EditorStepTabs, PayloadModal, ReviewIssuesPanel } from '../../components/EditorShared.tsx';
 
 const STEPS = ['01 Emissão', '02 Pessoas', '03 Regime', '04 Serviço', '05 Valores', '06 Revisão'];
 
@@ -61,39 +60,20 @@ export function NFSeEditorView({
 
   return (
     <div className="space-y-4">
-      <div className="gm-card p-4 sm:p-5 space-y-4">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <div className="text-[11px] font-bold uppercase tracking-wider" style={{ color: 'var(--brand-teal-deep)' }}>
-              NFS-e Nacional · DPS {doc.versaoLeiaute}
-            </div>
-            <h1 className="text-xl font-bold mt-0.5">
-              DPS nº {doc.nDPS} · Série {doc.serie} ({doc.xLocEmi}/{doc.ufEmi})
-            </h1>
-            <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted)' }}>
+      <div className="gm-card p-5 sm:p-6 space-y-5 overflow-hidden">
+        <EditorHeader
+          doc={doc}
+          eyebrow={`NFS-e Nacional · DPS ${doc.versaoLeiaute}`}
+          title={`DPS nº ${doc.nDPS} · Série ${doc.serie} (${doc.xLocEmi}/${doc.ufEmi})`}
+          subtitle={
+            <>
               Competência: <strong>{doc.dCompet}</strong> · Perfil municipal:{' '}
               <strong>{munInfo?.nfseConfigurado ? `Ativo (${munInfo.nfseVersao})` : 'Não configurado (envio bloqueado)'}</strong>
-            </p>
-          </div>
-          <StatusBadge status={doc.status} />
-        </div>
+            </>
+          }
+        />
 
-        <div className="flex flex-wrap gap-1.5 border-b pb-3" style={{ borderColor: 'var(--border-subtle)' }}>
-          {STEPS.map((label, idx) => (
-            <button
-              key={label}
-              type="button"
-              onClick={() => setStep(idx)}
-              className="px-3 py-1.5 rounded-lg text-xs font-semibold cursor-pointer"
-              style={{
-                background: step === idx ? 'var(--brand-navy)' : 'var(--surface-subtle)',
-                color: step === idx ? '#FFFFFF' : 'var(--text-secondary)',
-              }}
-            >
-              {label}
-            </button>
-          ))}
-        </div>
+        <EditorStepTabs steps={STEPS} activeIndex={step} onSelect={setStep} validation={doc.lastValidation} />
 
         {step === 0 && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">

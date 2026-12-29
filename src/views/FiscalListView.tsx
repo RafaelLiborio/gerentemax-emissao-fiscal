@@ -1,8 +1,8 @@
 import React, { useMemo, useState } from 'react';
 import type { AnyFiscalDoc, Ambiente, DocumentoStatus, EventoFiscal, ModeloCodigo } from '../engine/types.ts';
 import { formatBRL } from '../engine/money.ts';
-import { StatusBadge } from '../components/Badges.tsx';
-import { Clock, Eye, Lock, Plus, Search, X } from 'lucide-react';
+import { ModeloPill, StatusBadge } from '../components/Badges.tsx';
+import { Clock, Eye, Lock, Plus, RotateCcw, Search, X } from 'lucide-react';
 
 export function FiscalListView({
   docs,
@@ -33,6 +33,8 @@ export function FiscalListView({
   const [eventType, setEventType] = useState<EventoFiscal['tipo']>('encerramento_mdfe');
   const [eventNote, setEventNote] = useState('');
 
+  const hasFilters = Boolean(search || modeloFilter !== 'ALL' || statusFilter !== 'ALL' || placaFilter || ciotFilter || showAllBranches);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
     const pl = placaFilter.trim().toLowerCase();
@@ -60,89 +62,104 @@ export function FiscalListView({
     ? eventos.filter((e) => e.documentoId === timelineDoc.id).sort((a, b) => b.dataHora.localeCompare(a.dataHora))
     : [];
 
+  const clearFilters = () => {
+    setSearch('');
+    setModeloFilter('ALL');
+    setStatusFilter('ALL');
+    setPlacaFilter('');
+    setCiotFilter('');
+    setShowAllBranches(false);
+  };
+
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
+    <div className="space-y-5">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h1 className="text-xl font-bold">Lista Fiscal Unificada</h1>
-          <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>
-            Filtros por filial, ambiente, modelo, cliente, placa, chave, CIOT e situação. Documentos fora do contexto ficam isolados.
+          <h1 className="text-2xl font-extrabold tracking-tight">Lista Fiscal Unificada</h1>
+          <p className="text-xs mt-1" style={{ color: 'var(--text-secondary)' }}>
+            Filtros por filial, ambiente, modelo, cliente, placa, chave, CIOT e situação. Registros de outros contextos ficam isolados.
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
-          <button type="button" disabled={readOnly} onClick={() => onCreateNew('nfe')} className="gm-btn-secondary !py-1.5 !text-xs">
-            <Plus className="w-3.5 h-3.5" /> NF-e
-          </button>
-          <button type="button" disabled={readOnly} onClick={() => onCreateNew('cte')} className="gm-btn-secondary !py-1.5 !text-xs">
-            <Plus className="w-3.5 h-3.5" /> CT-e
-          </button>
-          <button type="button" disabled={readOnly} onClick={() => onCreateNew('mdfe')} className="gm-btn-secondary !py-1.5 !text-xs">
-            <Plus className="w-3.5 h-3.5" /> MDF-e
-          </button>
-          <button type="button" disabled={readOnly} onClick={() => onCreateNew('ciot')} className="gm-btn-secondary !py-1.5 !text-xs">
-            <Plus className="w-3.5 h-3.5" /> CIOT
-          </button>
-          <button type="button" disabled={readOnly} onClick={() => onCreateNew('nfse')} className="gm-btn-secondary !py-1.5 !text-xs">
-            <Plus className="w-3.5 h-3.5" /> NFS-e
-          </button>
+        <div className="flex flex-wrap gap-1.5">
+          {(['nfe', 'cte', 'mdfe', 'ciot', 'nfse'] as const).map((k) => (
+            <button
+              key={k}
+              type="button"
+              disabled={readOnly}
+              onClick={() => onCreateNew(k)}
+              className="gm-btn-secondary !py-1.5 !px-3 !text-xs uppercase"
+            >
+              <Plus className="w-3.5 h-3.5" /> {k === 'nfse' ? 'NFS-e' : k.toUpperCase()}
+            </button>
+          ))}
         </div>
       </div>
 
       {/* Filters */}
-      <div className="gm-card p-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
-        <div className="sm:col-span-2 lg:col-span-2">
-          <label className="gm-label" htmlFor="list-search">Cliente, número ou chave</label>
-          <div className="relative">
-            <Search className="w-4 h-4 absolute left-2.5 top-2.5" style={{ color: 'var(--text-muted)' }} />
-            <input
-              id="list-search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Buscar por nome, nº ou 44 dígitos..."
-              className="gm-input !pl-8"
-            />
+      <div className="gm-card p-4 sm:p-5 space-y-3.5">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+          <div className="sm:col-span-2">
+            <label className="gm-label" htmlFor="list-search">Cliente, número ou chave</label>
+            <div className="relative">
+              <Search className="w-4 h-4 absolute left-3 top-2.5" style={{ color: 'var(--text-muted)' }} />
+              <input
+                id="list-search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Buscar por nome, nº ou 44 dígitos..."
+                className="gm-input !pl-9"
+              />
+            </div>
+          </div>
+          <div>
+            <label className="gm-label" htmlFor="list-modelo">Modelo</label>
+            <select id="list-modelo" value={modeloFilter} onChange={(e) => setModeloFilter(e.target.value as 'ALL' | ModeloCodigo)} className="gm-select">
+              <option value="ALL">Todos</option>
+              <option value="55">NF-e · 55</option>
+              <option value="57">CT-e · 57</option>
+              <option value="58">MDF-e · 58</option>
+              <option value="CIOT">CIOT · ANTT</option>
+              <option value="DPS">NFS-e · DPS</option>
+            </select>
+          </div>
+          <div>
+            <label className="gm-label" htmlFor="list-status">Situação</label>
+            <select id="list-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'ALL' | DocumentoStatus)} className="gm-select">
+              <option value="ALL">Todas</option>
+              <option value="rascunho">Rascunho</option>
+              <option value="com_pendencias">Com pendências</option>
+              <option value="pronto">Pronto</option>
+              <option value="aguardando_consulta">Aguardando consulta</option>
+              <option value="rejeitado">Rejeitado</option>
+              <option value="autorizado">Autorizado / Registrado</option>
+              <option value="encerrado">Encerrado</option>
+              <option value="cancelado">Cancelado</option>
+            </select>
+          </div>
+          <div>
+            <label className="gm-label" htmlFor="list-placa">Placa / CIOT</label>
+            <div className="flex gap-1.5">
+              <input id="list-placa" value={placaFilter} onChange={(e) => setPlacaFilter(e.target.value)} placeholder="Placa" className="gm-input" />
+              <input value={ciotFilter} onChange={(e) => setCiotFilter(e.target.value)} placeholder="CIOT" className="gm-input" />
+            </div>
           </div>
         </div>
-        <div>
-          <label className="gm-label" htmlFor="list-modelo">Modelo</label>
-          <select id="list-modelo" value={modeloFilter} onChange={(e) => setModeloFilter(e.target.value as 'ALL' | ModeloCodigo)} className="gm-select">
-            <option value="ALL">Todos</option>
-            <option value="55">NF-e · 55</option>
-            <option value="57">CT-e · 57</option>
-            <option value="58">MDF-e · 58</option>
-            <option value="CIOT">CIOT · ANTT</option>
-            <option value="DPS">NFS-e · DPS</option>
-          </select>
-        </div>
-        <div>
-          <label className="gm-label" htmlFor="list-status">Situação</label>
-          <select id="list-status" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value as 'ALL' | DocumentoStatus)} className="gm-select">
-            <option value="ALL">Todas</option>
-            <option value="rascunho">Rascunho</option>
-            <option value="com_pendencias">Com pendências</option>
-            <option value="pronto">Pronto</option>
-            <option value="aguardando_consulta">Aguardando consulta</option>
-            <option value="rejeitado">Rejeitado</option>
-            <option value="autorizado">Autorizado / Registrado</option>
-            <option value="encerrado">Encerrado</option>
-            <option value="cancelado">Cancelado</option>
-          </select>
-        </div>
-        <div className="flex flex-col gap-1">
-          <label className="gm-label" htmlFor="list-placa">Placa / CIOT</label>
-          <div className="flex gap-1.5">
-            <input id="list-placa" value={placaFilter} onChange={(e) => setPlacaFilter(e.target.value)} placeholder="Placa" className="gm-input" />
-            <input value={ciotFilter} onChange={(e) => setCiotFilter(e.target.value)} placeholder="CIOT" className="gm-input" />
-          </div>
-        </div>
-        <div className="sm:col-span-2 lg:col-span-5 flex flex-wrap items-center justify-between gap-2 pt-1 text-xs">
+
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t text-xs" style={{ borderColor: 'var(--border-subtle)' }}>
           <label className="inline-flex items-center gap-2 cursor-pointer" style={{ color: 'var(--text-secondary)' }}>
             <input type="checkbox" checked={showAllBranches} onChange={(e) => setShowAllBranches(e.target.checked)} />
-            Exibir também registros de outras filiais/ambientes (somente visualização para teste de isolamento)
+            Exibir também registros de outras filiais/ambientes (somente visualização)
           </label>
-          <span style={{ color: 'var(--text-muted)' }}>
-            Exibindo <strong className="tabular-nums">{filtered.length}</strong> registro(s)
-          </span>
+          <div className="flex items-center gap-3">
+            {hasFilters && (
+              <button type="button" onClick={clearFilters} className="inline-flex items-center gap-1 font-bold cursor-pointer" style={{ color: 'var(--brand-teal-deep)' }}>
+                <RotateCcw className="w-3 h-3" /> Limpar filtros
+              </button>
+            )}
+            <span style={{ color: 'var(--text-muted)' }}>
+              Exibindo <strong className="tabular-nums" style={{ color: 'var(--text-primary)' }}>{filtered.length}</strong> registro(s)
+            </span>
+          </div>
         </div>
       </div>
 
@@ -152,7 +169,7 @@ export function FiscalListView({
           <table className="gm-table">
             <thead>
               <tr>
-                <th>Doc / Série</th>
+                <th>Documento</th>
                 <th>Ambiente</th>
                 <th>Cliente / Tomador</th>
                 <th>Situação</th>
@@ -164,7 +181,7 @@ export function FiscalListView({
             <tbody>
               {filtered.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="text-center py-8 text-xs" style={{ color: 'var(--text-muted)' }}>
+                  <td colSpan={7} className="text-center py-10 text-xs" style={{ color: 'var(--text-muted)' }}>
                     Nenhum documento encontrado para os filtros aplicados.
                   </td>
                 </tr>
@@ -175,20 +192,36 @@ export function FiscalListView({
                   return (
                     <tr key={d.id}>
                       <td className="whitespace-nowrap">
-                        <div className="font-bold">{d.modelo} · #{d.numero === '0' ? 'rascunho' : d.numero}</div>
-                        <div className="text-[11px] font-mono" style={{ color: 'var(--text-muted)' }}>
+                        <div className="flex items-center gap-2">
+                          <ModeloPill modelo={d.modelo} />
+                          <span className="font-bold tabular-nums">#{d.numero === '0' ? 'rasc.' : d.numero}</span>
+                        </div>
+                        <div className="text-[11px] font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
                           Série {d.serie} · v{d.version}
                         </div>
                       </td>
                       <td className="whitespace-nowrap text-xs">
-                        <span className={`px-2 py-0.5 rounded font-semibold ${d.ambiente === 'producao' ? 'bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200' : 'bg-teal-100 text-teal-800 dark:bg-teal-900/40 dark:text-teal-200'}`}>
+                        <span
+                          className="px-2 py-0.5 rounded-full text-[10px] font-bold border"
+                          style={
+                            d.ambiente === 'producao'
+                              ? { background: 'var(--status-error-bg)', color: 'var(--status-error-text)', borderColor: 'var(--status-error-border)' }
+                              : { background: 'var(--brand-mint)', color: 'var(--brand-teal-deep)', borderColor: 'var(--brand-mint-border)' }
+                          }
+                        >
                           {d.ambiente === 'producao' ? 'Produção' : 'Simulação'}
                         </span>
-                        <div className="text-[11px] mt-0.5" style={{ color: 'var(--text-muted)' }}>{d.filialId.replace('filial-', '').toUpperCase()}</div>
+                        <div className="text-[10px] font-semibold mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                          Filial {d.filialId.replace('filial-', '').toUpperCase()}
+                        </div>
                       </td>
                       <td>
-                        <div className="font-medium max-w-[260px] wrap-anywhere">{d.clienteNome}</div>
-                        {d.placaPrincipal && <div className="text-[11px]" style={{ color: 'var(--text-muted)' }}>Placa {d.placaPrincipal}</div>}
+                        <div className="font-semibold max-w-[260px] wrap-anywhere">{d.clienteNome}</div>
+                        {d.placaPrincipal && (
+                          <div className="text-[11px] font-mono mt-0.5" style={{ color: 'var(--text-muted)' }}>
+                            Placa {d.placaPrincipal}
+                          </div>
+                        )}
                       </td>
                       <td><StatusBadge status={d.status} /></td>
                       <td>
@@ -197,22 +230,22 @@ export function FiscalListView({
                             {blocks.slice(0, 2).map((b) => (
                               <span
                                 key={b.id}
-                                className="px-1.5 py-0.5 rounded text-[11px] font-bold"
-                                style={{ background: 'var(--status-error-bg)', color: 'var(--status-error-text)' }}
+                                className="px-2 py-0.5 rounded-md text-[10px] font-bold border"
+                                style={{ background: 'var(--status-error-bg)', color: 'var(--status-error-text)', borderColor: 'var(--status-error-border)' }}
                               >
                                 {b.ruleCode}{b.sefazCode ? `/${b.sefazCode}` : ''}
                               </span>
                             ))}
-                            {blocks.length > 2 && <span className="text-[11px]">+{blocks.length - 2}</span>}
+                            {blocks.length > 2 && <span className="text-[11px] font-bold">+{blocks.length - 2}</span>}
                           </div>
                         ) : (
                           <span className="text-xs" style={{ color: 'var(--text-muted)' }}>—</span>
                         )}
                       </td>
-                      <td className="text-right font-semibold tabular-nums whitespace-nowrap">{formatBRL(d.valorTotal)}</td>
+                      <td className="text-right font-extrabold tabular-nums whitespace-nowrap">{formatBRL(d.valorTotal)}</td>
                       <td>
-                        <div className="flex flex-wrap items-center gap-1.5">
-                          <button type="button" onClick={() => onOpenDoc(d)} className="gm-btn-secondary !py-1 !px-2 !text-xs">
+                        <div className="flex items-center gap-1.5">
+                          <button type="button" onClick={() => onOpenDoc(d)} className="gm-btn-secondary !py-1.5 !px-2.5 !text-xs">
                             {isOtherCtx ? <Lock className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                             Abrir
                           </button>
@@ -222,7 +255,7 @@ export function FiscalListView({
                               setTimelineDoc(d);
                               setEventType(d.docKind === 'mdfe' ? 'encerramento_mdfe' : d.docKind === 'ciot' ? 'encerramento_ciot' : 'carta_correcao');
                             }}
-                            className="gm-btn-secondary !py-1 !px-2 !text-xs"
+                            className="gm-btn-secondary !py-1.5 !px-2.5 !text-xs"
                           >
                             <Clock className="w-3.5 h-3.5" /> Eventos
                           </button>
@@ -237,23 +270,31 @@ export function FiscalListView({
         </div>
       </div>
 
-      {/* Timeline & Post-Emission Events Drawer */}
+      {/* Connected Slide-Over Events Drawer */}
       {timelineDoc && (
-        <div className="fixed inset-0 z-50 flex justify-end bg-black/50">
-          <div className="w-full max-w-md h-full p-5 overflow-y-auto shadow-2xl space-y-5" style={{ background: 'var(--surface-card)' }}>
-            <div className="flex items-start justify-between gap-2 border-b pb-3" style={{ borderColor: 'var(--border-subtle)' }}>
-              <div>
-                <h3 className="font-bold text-base">Eventos · {timelineDoc.modelo} #{timelineDoc.numero}</h3>
+        <div className="fixed inset-0 z-50 flex justify-end bg-slate-950/60 backdrop-blur-[2px]">
+          <div className="w-full max-w-md h-full p-6 overflow-y-auto shadow-2xl space-y-5" style={{ background: 'var(--surface-card)' }}>
+            <div className="flex items-start justify-between gap-2 border-b pb-4" style={{ borderColor: 'var(--border-subtle)' }}>
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <ModeloPill modelo={timelineDoc.modelo} />
+                  <span className="font-extrabold text-base">#{timelineDoc.numero}</span>
+                </div>
                 <p className="text-xs" style={{ color: 'var(--text-secondary)' }}>{timelineDoc.clienteNome}</p>
               </div>
-              <button type="button" onClick={() => setTimelineDoc(null)} aria-label="Fechar" className="p-1 cursor-pointer">
-                <X className="w-5 h-5" />
+              <button
+                type="button"
+                onClick={() => setTimelineDoc(null)}
+                aria-label="Fechar"
+                className="p-1.5 rounded-lg hover:bg-[var(--surface-subtle)] cursor-pointer"
+              >
+                <X className="w-4 h-4" />
               </button>
             </div>
 
             {timelineDoc.status === 'autorizado' && !readOnly && (
-              <div className="gm-surface-subtle p-3.5 space-y-3">
-                <div className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--brand-teal-deep)' }}>
+              <div className="gm-surface-subtle p-4 space-y-3">
+                <div className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: 'var(--brand-teal-deep)' }}>
                   Registrar evento pós-emissão
                 </div>
                 <div>
@@ -290,26 +331,42 @@ export function FiscalListView({
               </div>
             )}
 
-            <div className="space-y-2.5">
-              <div className="text-xs font-bold uppercase tracking-wide" style={{ color: 'var(--text-muted)' }}>
+            <div className="space-y-3">
+              <div className="text-[11px] font-extrabold uppercase tracking-wider" style={{ color: 'var(--text-muted)' }}>
                 Linha do tempo ({docEvents.length})
               </div>
               {docEvents.length === 0 ? (
                 <p className="text-xs" style={{ color: 'var(--text-muted)' }}>Nenhum evento registrado ainda.</p>
               ) : (
-                docEvents.map((ev) => (
-                  <div key={ev.id} className="gm-card p-3 space-y-1 text-xs">
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-bold uppercase" style={{ color: 'var(--brand-teal-deep)' }}>
-                        {ev.tipo.replace(/_/g, ' ')}
-                      </span>
-                      <span className="tabular-nums opacity-70">{ev.dataHora.slice(0, 16).replace('T', ' ')}</span>
-                    </div>
-                    <p className="wrap-anywhere" style={{ color: 'var(--text-primary)' }}>{ev.mensagem}</p>
-                    {ev.protocolo && <div className="font-mono opacity-80">Protocolo: {ev.protocolo}</div>}
-                    <div className="opacity-70">Por: {ev.usuario}</div>
-                  </div>
-                ))
+                <ol className="relative ml-2.5 border-l-2 space-y-4 pl-5" style={{ borderColor: 'var(--border-subtle)' }}>
+                  {docEvents.map((ev) => (
+                    <li key={ev.id} className="relative">
+                      <span
+                        className="w-3 h-3 rounded-full absolute -left-[27px] top-1.5 ring-4"
+                        style={{ background: 'var(--brand-teal)', ['--tw-ring-color' as string]: 'var(--surface-card)' }}
+                      />
+                      <div className="gm-card p-3.5 space-y-1 text-xs">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="font-extrabold uppercase tracking-tight" style={{ color: 'var(--brand-teal-deep)' }}>
+                            {ev.tipo.replace(/_/g, ' ')}
+                          </span>
+                          <span className="tabular-nums text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                            {ev.dataHora.slice(0, 16).replace('T', ' ')}
+                          </span>
+                        </div>
+                        <p className="wrap-anywhere leading-relaxed" style={{ color: 'var(--text-primary)' }}>
+                          {ev.mensagem}
+                        </p>
+                        {ev.protocolo && (
+                          <div className="font-mono text-[11px]" style={{ color: 'var(--text-secondary)' }}>
+                            Protocolo: {ev.protocolo}
+                          </div>
+                        )}
+                        <div className="text-[10px]" style={{ color: 'var(--text-muted)' }}>Por: {ev.usuario}</div>
+                      </div>
+                    </li>
+                  ))}
+                </ol>
               )}
             </div>
           </div>
